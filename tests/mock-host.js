@@ -6,9 +6,11 @@ const path = require("path");
 const assert = require("assert");
 
 const fs = require("fs");
-const PLUGIN = fs.existsSync(path.join(__dirname, "..", "quick-hc", "main.js"))
-  ? path.join(__dirname, "..", "quick-hc")
-  : path.join(__dirname, "..");
+const PLUGIN = [
+  path.join(__dirname, "..", "quick-hc"),
+  path.join(__dirname, "..", "plugins", "quick-hc"),
+  path.join(__dirname, ".."),
+].find((dir) => fs.existsSync(path.join(dir, "main.js")));
 const MAIN = path.join(PLUGIN, "main.js");
 const { sessionBaseName, candidateName, samePath } = require(MAIN);
 
