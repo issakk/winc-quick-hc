@@ -387,6 +387,29 @@ const attachOf = (host) =>
     },
   );
 
+  // 11. Attach tab exits: released so it stops counting against the
+  // 32-terminal limit for the plugin process.
+  await scenario(
+    "releases the terminal when the attach tab exits",
+    {
+      workspace: { path: "C:\\work\\app" },
+      replies: {
+        "winc/run": fakeHc({}),
+        "winc/openTerminal": { id: 7 },
+        "winc/releaseTerminal": {},
+      },
+    },
+    async (host) => {
+      await attachOf(host);
+      host.notify("winc/terminalExited", { id: 7, code: 0, signal: null });
+      const release = await host.waitFor(
+        (m) => m.method === "winc/releaseTerminal",
+        "releaseTerminal",
+      );
+      assert.deepStrictEqual(release.params, { id: 7 });
+    },
+  );
+
   console.log("all scenarios passed");
 })().catch((error) => {
   console.error(error);

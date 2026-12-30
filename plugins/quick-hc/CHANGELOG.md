@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- attach 标签页退出后调用 `winc/releaseTerminal` 释放终端：Winc 每个插件进程最多保留 32 个终端、已结束的也计入，不释放的话开满 32 个标签后按钮会失效（感谢 Winc Registry 维护者 Niox1337 的提醒）。
+
 ## 0.2.0
 
 - 按 Winc Registry 发布规范重组仓库：插件移到 `plugins/quick-hc/`，主程序改为分平台预编译包（`main.binaries`，六个平台内容同为 `main.js`，由 GitHub Actions 确定性打包并发布到 GitHub Release），Winc 从市场安装时下载并校验摘要后解压到 `.winc-bin/` 运行。

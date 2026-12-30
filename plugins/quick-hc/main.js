@@ -21,8 +21,11 @@
  * messages with it over stdin/stdout, each framed with a
  * Content-Length header (the Language Server Protocol framing).
  * Host requests used: winc/run (run `hc` in the background and read
- * its exit code and output), winc/openTerminal (open the attach tab)
- * and, only as a fallback when no folder is open, winc/getEditor.
+ * its exit code and output), winc/openTerminal (open the attach tab),
+ * winc/releaseTerminal (free each attach tab once it exits; Winc
+ * keeps at most 32 terminals per plugin process, finished ones
+ * included) and, only as a fallback when no folder is open,
+ * winc/getEditor.
  */
 
 const state = {
@@ -171,6 +174,13 @@ function handle(message) {
       if (params.action === "open") {
         const context = params.context || {};
         state.queue = state.queue.then(() => open(context)).catch(() => {});
+      }
+      break;
+    case "winc/terminalExited":
+      // Free the finished attach tab, or it counts against the
+      // 32-terminal limit for this plugin process forever.
+      if (typeof params.id === "number" && params.id >= 1) {
+        request("winc/releaseTerminal", { id: params.id }).catch(() => {});
       }
       break;
     case "winc/exit":
