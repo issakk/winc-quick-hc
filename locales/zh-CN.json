@@ -1,0 +1,16 @@
+{
+  "button.title": "快速打开 hc",
+  "menu.open": "快速打开 hc（herdr-core）",
+  "plugin.description": "一键为当前文件夹创建 herdr-core（hc）后台 session 并进入：session 名用文件夹名（自动去掉不合法字符），已有同名 session 直接进入，分离后手机和电脑都能接管。",
+  "plugin.name": "快速打开 hc",
+  "requires.hc": "需要先安装 herdr-core，hc 命令要在 PATH 里。",
+  "requires.node": "这个插件的主进程需要 Node.js（运行 Pi 时通常已经装好）。",
+  "setting.program.claude": "Claude Code",
+  "setting.program.codex": "Codex",
+  "setting.program.description": "新建 session 时在里面启动什么。默认 shell 只开一个 shell，你进去再自己跑 Pi 等程序；选 Pi / Claude Code / Codex 则直接启动对应 Agent。已有 session 直接进入时不重新启动。",
+  "setting.program.pi": "pi",
+  "setting.program.shell": "默认 shell",
+  "setting.program.title": "新建 session 里启动",
+  "setting.reuseExisting.description": "当前文件夹已有同名且在运行的 session 时直接进入它，而不是再建一个。关掉则每次新建，名字自动加 -2、-3 后缀。",
+  "setting.reuseExisting.title": "已有 session 时直接进入"
+}
