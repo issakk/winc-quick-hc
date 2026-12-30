@@ -30,6 +30,7 @@
 
 const state = {
   settings: {},
+  locale: "zh-CN",
   workspacePath: null, // folder of the window
   workspaceRemote: false,
   nextId: 1,
@@ -114,6 +115,56 @@ function samePath(a, b) {
 }
 
 // ---------------------------------------------------------------------------
+// Messages, in the language Winc's interface uses (winc/initialize locale)
+// ---------------------------------------------------------------------------
+
+const STRINGS = {
+  zh: {
+    reused: (name) => `已进入已有的 hc session「${name}」，分离按 Ctrl+\\。`,
+    remote: "当前是远程（SSH）工作区，快速打开 hc 只支持本机文件夹。",
+    noFolder: "先打开一个项目文件夹，再快速打开 hc。",
+    tooMany: (base) =>
+      `同名的 hc session 太多了（${base}、${base}-2、…），先清理几个再试。`,
+    failed: (message) => `快速打开 hc 失败：${message}`,
+    permissionHint:
+      "请在「设置 → 插件 → 快速打开 hc」的权限列表里，确认启动 hc、node 和文件读取都已打开。",
+    pipeHint:
+      "herdr-core 可能被管理员终端或 SSH 会话先启动了：在管理员终端里 hc server stop，再在普通终端里 hc server start。",
+    notFoundHint:
+      "Winc 没在 PATH 里找到 hc：先完全退出并重开 Winc（它继承启动时的 PATH，装 hc 之前启动的看不到新 PATH）；还不行就在 PowerShell 里跑 where.exe hc 核对，并确认 %LOCALAPPDATA%\\Programs\\herdr-core 在用户 PATH 里。",
+    stageRejected: (stage, message) => `${stage}时被拒绝：${message}`,
+    runHc: "runHc",
+    openTerminal: "openTerminal",
+    readDocument: "readDocument",
+  },
+  en: {
+    reused: (name) =>
+      `Attached to the existing hc session "${name}". Detach with Ctrl+\\.`,
+    remote: "This is a remote (SSH) workspace; Quick hc only supports local folders.",
+    noFolder: "Open a project folder first, then use Quick hc.",
+    tooMany: (base) =>
+      `Too many hc sessions share this name (${base}, ${base}-2, ...). Remove a few and try again.`,
+    failed: (message) => `Quick hc failed: ${message}`,
+    permissionHint:
+      "In Settings → Plugins → Quick hc, check that the permissions to run hc, node and read files are all on.",
+    pipeHint:
+      "herdr-core may have been started first from an administrator terminal or an SSH session: run hc server stop in an administrator terminal, then hc server start in a normal terminal.",
+    notFoundHint:
+      "Winc could not find hc on PATH: fully quit and reopen Winc (it inherits the PATH from when it started, so one started before hc was installed cannot see the new PATH). If that does not help, run where.exe hc in PowerShell and check that %LOCALAPPDATA%\\Programs\\herdr-core is on your user PATH.",
+    stageRejected: (stage, message) => `${stage} was refused: ${message}`,
+    runHc: "Running hc",
+    openTerminal: "Opening the terminal",
+    readDocument: "Reading the current document",
+  },
+};
+
+function t(key, ...args) {
+  const table = /^zh/i.test(state.locale || "") ? STRINGS.zh : STRINGS.en;
+  const value = table[key];
+  return typeof value === "function" ? value(...args) : value;
+}
+
+// ---------------------------------------------------------------------------
 // Transport
 // ---------------------------------------------------------------------------
 
@@ -135,7 +186,7 @@ function request(method, params, stage) {
     state.pending.set(id, {
       resolve,
       reject: (error) => {
-        if (stage) error.message = `${stage}时被拒绝：${error.message}`;
+        if (stage) error.message = t("stageRejected", t(stage), error.message);
         reject(error);
       },
     });
@@ -162,6 +213,7 @@ function handle(message) {
   switch (message.method) {
     case "winc/initialize":
       state.settings = params.settings || {};
+      if (typeof params.locale === "string") state.locale = params.locale;
       setWorkspace(params.workspace);
       break;
     case "winc/settingsChanged":
@@ -251,7 +303,7 @@ async function hc(argv) {
   const result = await request(
     "winc/run",
     { argv: ["hc", ...argv], timeout: 30 },
-    "运行 hc",
+    "runHc",
   );
   return {
     code: result && typeof result.code === "number" ? result.code : null,
@@ -307,21 +359,21 @@ async function attach(name, folder, reused) {
     show: true,
   };
   try {
-    await request("winc/openTerminal", params, "打开终端");
+    await request("winc/openTerminal", params, "openTerminal");
   } catch (first) {
     // Without a workspace folder Winc may need the folder spelled out.
     try {
       await request(
         "winc/openTerminal",
         { ...params, cwd: { path: folder } },
-        "打开终端",
+        "openTerminal",
       );
     } catch {
       throw first;
     }
   }
   if (reused) {
-    notify(`已进入已有的 hc session「${name}」，分离按 Ctrl+\\。`);
+    notify(t("reused", name));
   }
 }
 
@@ -341,7 +393,7 @@ async function targetFolder(context) {
     if (folder) return { folder };
   }
   try {
-    const editor = await request("winc/getEditor", {}, "读取当前文档");
+    const editor = await request("winc/getEditor", {}, "readDocument");
     if (editor && editor.remote) return { remote: true };
     if (editor && editor.path) {
       const folder = dirName(editor.path);
@@ -357,11 +409,11 @@ async function open(context) {
   try {
     const { folder, remote } = await targetFolder(context || {});
     if (remote) {
-      notify("当前是远程（SSH）工作区，快速打开 hc 只支持本机文件夹。", true);
+      notify(t("remote"), true);
       return;
     }
     if (!folder) {
-      notify("先打开一个项目文件夹，再快速打开 hc。", true);
+      notify(t("noFolder"), true);
       return;
     }
     const reuse = setting("reuseExisting", true) !== false;
@@ -407,9 +459,9 @@ async function open(context) {
       }
       throw new Error(text || `hc run 退出码 ${result.code}`);
     }
-    notify(`同名的 hc session 太多了（${base}、${base}-2、…），先清理几个再试。`, true);
+    notify(t("tooMany", base), true);
   } catch (error) {
-    notify(`快速打开 hc 失败：${explain(error)}`, true);
+    notify(t("failed", explain(error)), true);
   }
 }
 
@@ -421,11 +473,11 @@ function explain(error) {
     .slice(0, 300);
   let hint = "";
   if (/权限|permission/i.test(message)) {
-    hint = "请在「设置 → 插件 → 快速打开 hc」的权限列表里，确认启动 hc、node 和文件读取都已打开。";
+    hint = t("permissionHint");
   } else if (/pipe|os error 5|拒绝访问|access.*denied/i.test(message)) {
-    hint = "herdr-core 可能被管理员终端或 SSH 会话先启动了：在管理员终端里 hc server stop，再在普通终端里 hc server start。";
+    hint = t("pipeHint");
   } else if (/not found|no such|找不到|不存在.*程序|无法启动/i.test(message)) {
-    hint = "Winc 没在 PATH 里找到 hc：先完全退出并重开 Winc（它继承启动时的 PATH，装 hc 之前启动的看不到新 PATH）；还不行就在 PowerShell 里跑 where.exe hc 核对，并确认 %LOCALAPPDATA%\\Programs\\herdr-core 在用户 PATH 里。";
+    hint = t("notFoundHint");
   }
   return hint ? `${message} ${hint}` : message;
 }

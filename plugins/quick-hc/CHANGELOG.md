@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- 提示文案（通知与报错排查提示）按 Winc 界面语言切换中英文（读 `winc/initialize` 的 `locale`），英文界面不再显示中文。
+
 ## 0.2.1
 
 - attach 标签页退出后调用 `winc/releaseTerminal` 释放终端：Winc 每个插件进程最多保留 32 个终端、已结束的也计入，不释放的话开满 32 个标签后按钮会失效（感谢 Winc Registry 维护者 Niox1337 的提醒）。

@@ -160,9 +160,9 @@ function fakeHc(terminals, extra) {
   };
 }
 
-async function scenario(name, { settings = {}, workspace, context, replies }, check) {
+async function scenario(name, { settings = {}, workspace, context, replies, locale }, check) {
   const host = new Host(replies);
-  host.notify("winc/initialize", { settings, workspace });
+  host.notify("winc/initialize", { settings, workspace, locale: locale || "zh-CN" });
   host.notify("winc/action", { action: "open", context: context || {} });
   try {
     await check(host);
@@ -407,6 +407,29 @@ const attachOf = (host) =>
         "releaseTerminal",
       );
       assert.deepStrictEqual(release.params, { id: 7 });
+    },
+  );
+
+  // 12. English interface: notifications follow the initialize locale.
+  await scenario(
+    "english locale gets english messages",
+    {
+      workspace: { path: "C:\\work\\app" },
+      locale: "en-US",
+      replies: {
+        "winc/run": fakeHc({
+          app: { state: "live", cwd: "C:\\work\\app" },
+        }),
+        "winc/openTerminal": { id: 1 },
+      },
+    },
+    async (host) => {
+      await attachOf(host);
+      const note = await host.waitFor(
+        (m) => m.method === "winc/notify",
+        "reuse notify",
+      );
+      assert.match(note.params.message, /Attached to the existing hc session/);
     },
   );
 

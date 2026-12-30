@@ -83,34 +83,34 @@
     ],
     "binaries": {
       "macos-arm64": {
-        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.1/quick-hc-macos-arm64.zip",
-        "sha256": "900e90846e2ffd52bfa5f17dd663e910159016f54fa26ce5b4ff865377447581",
-        "size": 5806
+        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.2/quick-hc-macos-arm64.zip",
+        "sha256": "62febaad89cfa577cf2b8135857d0996fb833bec6397d5dffde94e034fcf64c7",
+        "size": 6521
       },
       "macos-x64": {
-        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.1/quick-hc-macos-x64.zip",
-        "sha256": "900e90846e2ffd52bfa5f17dd663e910159016f54fa26ce5b4ff865377447581",
-        "size": 5806
+        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.2/quick-hc-macos-x64.zip",
+        "sha256": "62febaad89cfa577cf2b8135857d0996fb833bec6397d5dffde94e034fcf64c7",
+        "size": 6521
       },
       "linux-arm64": {
-        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.1/quick-hc-linux-arm64.zip",
-        "sha256": "900e90846e2ffd52bfa5f17dd663e910159016f54fa26ce5b4ff865377447581",
-        "size": 5806
+        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.2/quick-hc-linux-arm64.zip",
+        "sha256": "62febaad89cfa577cf2b8135857d0996fb833bec6397d5dffde94e034fcf64c7",
+        "size": 6521
       },
       "linux-x64": {
-        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.1/quick-hc-linux-x64.zip",
-        "sha256": "900e90846e2ffd52bfa5f17dd663e910159016f54fa26ce5b4ff865377447581",
-        "size": 5806
+        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.2/quick-hc-linux-x64.zip",
+        "sha256": "62febaad89cfa577cf2b8135857d0996fb833bec6397d5dffde94e034fcf64c7",
+        "size": 6521
       },
       "windows-arm64": {
-        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.1/quick-hc-windows-arm64.zip",
-        "sha256": "900e90846e2ffd52bfa5f17dd663e910159016f54fa26ce5b4ff865377447581",
-        "size": 5806
+        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.2/quick-hc-windows-arm64.zip",
+        "sha256": "62febaad89cfa577cf2b8135857d0996fb833bec6397d5dffde94e034fcf64c7",
+        "size": 6521
       },
       "windows-x64": {
-        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.1/quick-hc-windows-x64.zip",
-        "sha256": "900e90846e2ffd52bfa5f17dd663e910159016f54fa26ce5b4ff865377447581",
-        "size": 5806
+        "url": "https://github.com/issakk/winc-quick-hc/releases/download/v0.2.2/quick-hc-windows-x64.zip",
+        "sha256": "62febaad89cfa577cf2b8135857d0996fb833bec6397d5dffde94e034fcf64c7",
+        "size": 6521
       }
     }
   },
@@ -146,6 +146,6 @@
     }
   ],
   "type": "code",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "winc": ">=0.4.0"
 }
