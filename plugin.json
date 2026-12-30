@@ -33,7 +33,7 @@
     "menus": [
       {
         "command": "main:issakk.quick-hc.open",
-        "icon": "icons/hc.svg",
+        "icon": "winc:terminal",
         "position": "end",
         "title": "%menu.open%",
         "where": [
@@ -115,6 +115,6 @@
     }
   ],
   "type": "code",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "winc": ">=0.4.0"
 }
