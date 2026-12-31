@@ -133,9 +133,9 @@ const STRINGS = {
     notFoundHint:
       "Winc 没在 PATH 里找到 hc：先完全退出并重开 Winc（它继承启动时的 PATH，装 hc 之前启动的看不到新 PATH）；还不行就在 PowerShell 里跑 where.exe hc 核对，并确认 %LOCALAPPDATA%\\Programs\\herdr-core 在用户 PATH 里。",
     stageRejected: (stage, message) => `${stage}时被拒绝：${message}`,
-    runHc: "runHc",
-    openTerminal: "openTerminal",
-    readDocument: "readDocument",
+    runHc: "运行 hc",
+    openTerminal: "打开终端",
+    readDocument: "读取当前文档",
   },
   en: {
     reused: (name) =>
